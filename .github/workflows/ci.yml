@@ -24,7 +24,7 @@ jobs:
         run: docker build -t rag-api:ci ./services/rag-api
 
       - name: Scan rag-api image with Trivy
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@master
         with:
           image-ref: rag-api:ci
           format: table
@@ -35,7 +35,7 @@ jobs:
         run: docker build -t ingestion-worker:ci ./services/ingestion-worker
 
       - name: Scan ingestion-worker image with Trivy
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@master
         with:
           image-ref: ingestion-worker:ci
           format: table
