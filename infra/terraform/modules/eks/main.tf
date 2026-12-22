@@ -1,4 +1,4 @@
-﻿module "eks" {
+module "eks" {
   source  = "terraform-aws-modules/eks/aws"
   version = "21.30.2"
 
