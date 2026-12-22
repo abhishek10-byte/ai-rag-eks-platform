@@ -1,0 +1,6 @@
+﻿apiVersion: v2
+name: rag-api
+description: FastAPI RAG inference service with pgvector, Redis cache, and RabbitMQ publisher
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

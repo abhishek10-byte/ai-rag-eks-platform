@@ -1,0 +1,32 @@
+﻿replicaCount: 2
+
+image:
+  repository: ghcr.io/abhishek10-byte/rag-api
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8000
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+env:
+  DB_DSN: "postgresql://raguser:ragpassword@postgres:5432/ragdb"
+  REDIS_URL: "redis://redis:6379/0"
+  RABBITMQ_HOST: "rabbitmq"
+  RABBITMQ_USER: "raguser"
+  RABBITMQ_PASS: "ragpassword"
+  INGEST_QUEUE: "document_ingestion"

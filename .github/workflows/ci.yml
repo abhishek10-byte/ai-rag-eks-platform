@@ -1,0 +1,38 @@
+﻿name: AI RAG EKS Platform CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  python-and-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Syntax check services
+        run: python -m py_compile services/rag-api/app/main.py services/ingestion-worker/app/worker.py
+
+      - name: Build rag-api image
+        run: docker build -t rag-api:ci ./services/rag-api
+
+      - name: Build ingestion-worker image
+        run: docker build -t ingestion-worker:ci ./services/ingestion-worker
+
+  terraform-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform fmt check
+        run: terraform fmt -check -recursive infra/terraform

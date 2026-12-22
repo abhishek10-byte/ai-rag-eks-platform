@@ -1,0 +1,33 @@
+﻿apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: rag-api-monitor
+  labels:
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app: rag-api
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: rag-api-alerts
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: rag-platform.rules
+      rules:
+        - alert: RagApiHighLatency
+          expr: histogram_quantile(0.95, sum(rate(rag_query_latency_seconds_bucket[5m])) by (le)) > 1.5
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "RAG API p95 latency above 1.5s"
+            description: "Check pgvector index performance or Redis cache hit rate."
