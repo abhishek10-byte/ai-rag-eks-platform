@@ -1,4 +1,4 @@
-﻿name: AI RAG EKS Platform CI
+name: AI RAG EKS Platform CI
 
 on:
   push:
@@ -15,7 +15,7 @@ jobs:
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: '3.12'
 
       - name: Syntax check services
         run: python -m py_compile services/rag-api/app/main.py services/ingestion-worker/app/worker.py
@@ -23,10 +23,26 @@ jobs:
       - name: Build rag-api image
         run: docker build -t rag-api:ci ./services/rag-api
 
+      - name: Scan rag-api image with Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: rag-api:ci
+          format: table
+          severity: CRITICAL,HIGH
+          exit-code: '0'
+
       - name: Build ingestion-worker image
         run: docker build -t ingestion-worker:ci ./services/ingestion-worker
 
-  terraform-check:
+      - name: Scan ingestion-worker image with Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ingestion-worker:ci
+          format: table
+          severity: CRITICAL,HIGH
+          exit-code: '0'
+
+  terraform-and-security:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,3 +52,10 @@ jobs:
 
       - name: Terraform fmt check
         run: terraform fmt -check -recursive infra/terraform
+
+      - name: Run Checkov IaC security scan
+        uses: bridgecrewio/checkov-action@master
+        with:
+          directory: infra/terraform
+          framework: terraform
+          soft_fail: true
